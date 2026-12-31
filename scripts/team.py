@@ -89,6 +89,12 @@ def read_project(root):
     return cfg, tasks, validate_all(cfg, tasks)
 
 
+def role_skills(cfg, role_key):
+    if not role_key:
+        return []
+    return cfg["roles"].get(role_key, {}).get("skills", [])
+
+
 def print_task_entry(cfg, tasks, states, key):
     task, state = tasks[key], states[key]
     step, role, actor = state["step"], state["role"], state["actor"]
@@ -111,6 +117,10 @@ def print_task_entry(cfg, tasks, states, key):
         f"{key} {task['title']} | {task['iteration']} {task['requirement']} | "
         f"{label} → {target} | {state['ref'] or '未提交'}{wait}"
     )
+    if step not in ("done", "cancelled"):
+        skills = role_skills(cfg, role)
+        if skills:
+            print(f"  建议 Skill：{', '.join(skills)}")
     if step in STAGES:
         artifact = next(e for e in reversed(task["history"]) if e["action"] == "submit")
         print(f"  交付依据：{artifact['evidence']}")
@@ -132,7 +142,11 @@ def report(cfg, tasks, states, keys, member=None):
     all_conflicts = [msg for t in tasks.values() for msg in conflicts(cfg, t)]
     if member:
         require(member in cfg["members"], f"未知成员 {member}")
-        roles = [v["name"] for v in cfg["roles"].values() if v["owner"] == member]
+        roles = []
+        for v in cfg["roles"].values():
+            if v["owner"] == member:
+                sk = v.get("skills")
+                roles.append(f"{v['name']}（Skill: {', '.join(sk)}）" if sk else v["name"])
         print(f"{member}：{'、'.join(roles) or '没有当前岗位'}")
         actionable, following = [], []
         for key in keys:
@@ -179,6 +193,8 @@ def show_task(cfg, tasks, states, key):
         else f"{task['role']}（已停用）"
     )
     print(f"责任岗位：{role_desc}")
+    if role_info and role_info.get("skills"):
+        print("岗位 Skill：" + ", ".join(role_info["skills"]))
     print("涉及仓库：" + ", ".join(task["repos"]))
     gate_text = " → ".join(f"{LABELS[g]}({r})" for g, r in task["gates"].items())
     print(f"审核链路：{gate_text}")

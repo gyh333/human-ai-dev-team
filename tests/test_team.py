@@ -280,6 +280,31 @@ class TeamTests(unittest.TestCase):
         self.call("record", "DEV-1", "cancel", "--by", "li", "--evidence", "上游已取消")
         self.assertIn("0 项", self.call("board", "--member", "li"))
 
+    def test_role_skills_validation_and_display(self):
+        self.init()
+        self.make("DEV-1", role="backend", flow="delivery", repo="backend")
+        board_li = self.call("board", "--member", "li")
+        self.assertIn("java-springboot, mysql", board_li)
+        self.assertIn("建议 Skill：java-springboot, mysql", board_li)
+        shown = self.call("show", "DEV-1")
+        self.assertIn("岗位 Skill：java-springboot, mysql", shown)
+        self.act("start", "li", key="DEV-1")
+        self.act("submit", "li", "b-1", key="DEV-1")
+        board_sun = self.call("board", "--member", "sun")
+        self.assertIn("建议 Skill：code-review-and-quality, differential-review", board_sun)
+        # Backward compatibility: omitting skills remains valid
+        self.change(self.config, lambda p: p["roles"]["backend"].pop("skills", None))
+        self.call("check")
+        # Invalid skills: empty list, duplicate, non-list, bad name
+        self.change(self.config, lambda p: p["roles"]["backend"].update(skills=[]))
+        self.call("check", error="非空列表")
+        self.change(self.config, lambda p: p["roles"]["backend"].update(skills=["mysql", "MySQL"]))
+        self.call("check", error="重复项")
+        self.change(self.config, lambda p: p["roles"]["backend"].update(skills="../evil"))
+        self.call("check", error="非空列表")
+        self.change(self.config, lambda p: p["roles"]["backend"].update(skills=["../evil"]))
+        self.call("check", error="非法 Skill 名称")
+
     @unittest.skipUnless(shutil.which("git"), "Git required for the offline clone exercise")
     def test_git_clones_exchange_without_local_task_dir(self):
         def git(root, *args):

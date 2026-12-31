@@ -54,6 +54,16 @@ def identifier(value):
     return value
 
 
+def skill_id(value):
+    text(value, "Skill 名称")
+    require(
+        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", value)
+        and not re.fullmatch(r"(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])", value, re.I),
+        f"非法 Skill 名称 {value!r}，请用英文字母、数字、点、下划线或短横线",
+    )
+    return value
+
+
 def check_flow(flow):
     mapping(flow, "审核步骤")
     require(all(k in STAGES for k in flow), f"未知步骤，支持 {list(STAGES)}")
@@ -83,9 +93,22 @@ def validate_project(cfg):
         else:
             require(not re.search(r"://[^/]*@|[?#]", loc), "请移除仓库 URL 中的凭据或参数")
     for key, role in cfg["roles"].items():
-        fields(role, "name", "owner")
+        mapping(role, f"角色 {key}")
+        extra = set(role) - {"name", "owner", "skills"}
+        missing = {"name", "owner"} - set(role)
+        require(
+            not extra and not missing,
+            f"缺失或多余字段：{', '.join(sorted(map(str, extra | missing)))}",
+        )
         text(role["name"], "角色名")
         require(identifier(role["owner"]) in cfg["members"], f"{key} 负责人未登记")
+        if "skills" in role:
+            skills = role["skills"]
+            require(isinstance(skills, list) and skills, f"{key} 的 skills 应为非空列表")
+            require(
+                len({skill_id(s).lower() for s in skills}) == len(skills),
+                f"{key} 的 skills 存在重复项",
+            )
     for name, flow in cfg["flows"].items():
         check_flow(flow)
         owners = set()

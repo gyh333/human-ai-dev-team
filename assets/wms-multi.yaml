@@ -17,16 +17,16 @@ members:
   sun: 孙工
   chen: 陈经理
 roles:
-  pm: {name: 项目经理, owner: zhang}
-  product: {name: 产品经理, owner: zhang}
-  architect: {name: 系统架构师, owner: li}
-  backend: {name: 后端开发, owner: li}
-  design: {name: UI 设计师, owner: wang}
-  web: {name: 前端开发, owner: wang}
-  mobile: {name: 移动端开发, owner: wang}
-  qa: {name: 独立测试, owner: zhao}
-  ops: {name: 运维, owner: qian}
-  reviewer: {name: 技术复核, owner: sun}
+  pm: {name: 项目经理, owner: zhang, skills: [writing-plans]}
+  product: {name: 产品经理, owner: zhang, skills: [agile-product-owner]}
+  architect: {name: 系统架构师, owner: li, skills: [api-designer, mysql]}
+  backend: {name: 后端开发, owner: li, skills: [java-springboot, mysql]}
+  design: {name: UI 设计师, owner: wang, skills: [ui-ux-pro-max, web-design-guidelines]}
+  web: {name: 前端开发, owner: wang, skills: [vue-best-practices, typescript-pro]}
+  mobile: {name: 移动端开发, owner: wang, skills: [flutter-expert]}
+  qa: {name: 独立测试, owner: zhao, skills: [playwright-expert, verification-before-completion]}
+  ops: {name: 运维, owner: qian, skills: [systematic-debugging, docker-compose-patterns]}
+  reviewer: {name: 技术复核, owner: sun, skills: [code-review-and-quality, differential-review]}
   approver: {name: 发布审批, owner: chen}
 flows:
   contract:

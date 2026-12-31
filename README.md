@@ -12,7 +12,7 @@
 
 [看一次交接](#一次退回如何改变后端待办) · [选择个人版或多人版](#个人版和多人版怎么选) · [三步上手](#三步上手) · [岗位分工](#岗位如何分工) · [提问示例](#按岗位直接提问) · [接入项目](#接入团队项目) · [常见问题](#常见问题)
 
-[图文全览 PDF](./output/pdf/基于AI研发数字人团队的多人协作Skill.pdf) · [逐步演练](./docs/wms-handoff.md) · [完整运行输出](./docs/demo-output.txt) · [命令与数据规则](./references/records.md)
+[图文全览 PDF](./output/pdf/基于AI研发数字人团队的多人协作Skill.pdf) · [分身调度与专项 Skill](./references/agents-and-skills.md) · [工程底线与验收清单](./references/checklists.md) · [逐步演练](./docs/wms-handoff.md) · [完整运行输出](./docs/demo-output.txt) · [命令与数据规则](./references/records.md)
 
 ## 一次退回如何改变后端待办
 
@@ -44,9 +44,10 @@ API-17 分批出库契约 | S1 REQ-017@v2 | 已退回 → 系统架构师 / 李�
 ```
 
 ```text
-li：系统架构师、后端开发
+li：系统架构师（Skill: api-designer, mysql）、后端开发（Skill: java-springboot, mysql）
 [待我处理]
 DEV-17 实现批次扣减 | S1 REQ-017@v2 | 待开始 → 后端开发 / 李四 (li) | 未提交
+  建议 Skill：java-springboot, mysql
   上游 API-17 / api-v2-r2 / 模拟契约-r2 ｜ 最终记录 模拟验收-r2
 ```
 
@@ -162,7 +163,15 @@ python scripts/demo.py
 2. 在 `project.yaml` 中更新岗位的 `owner` 或增加新岗位。仍被在办任务引用的岗位应先移交。保留历史成员 ID 和原署名，另行处理系统权限。
 3. 执行 `check`，再分别查看交接双方的 `board --member`。任务创建时已保存当时的审核步骤，改变流程配置不会自动改写旧任务。
 
-岗位职责和专项 Skill 选用建议见[组队与岗位](./references/roles.md)。例如架构可按需选用 `api-designer`，测试可用 `playwright-expert`。没有安装专项 Skill 时，沿用项目现有规范和测试入口。
+### 单人如何调度多个数字分身并挂载专项 Skill？
+
+对外是跨电脑的多人协作，对内**每位真人在自己电脑上就是所负责岗位的本机调度官**（即使从未用过单人版 `fullstack-dev-team`，也能直接跑通）：
+
+1. **角色绑定专项 Skill**：在 `.ai-team/project.yaml` 中可为任意角色配置可选的 `skills` 列表（例如 `backend: {name: 后端开发, owner: li, skills: [java-springboot, mysql]}`）。执行 `board --member` 或 `show <ID>` 时会自动透出「建议 Skill」，AI 动手前优先读取本机已装的对应 `SKILL.md`；未装则按项目规范落地，不阻塞交付。
+2. **三种本机分身模式**：单任务直接在当前会话按角色顺序执行；同一真人的同仓多子任务（如只读调研 + 多模块实现 + 补单测）由主会话派发**并行子代理（Subagent）**并注入“任务版本 + 独占修改文件 + 必读 Skill”；跨仓或同仓大分支并行使用多会话 / `git worktree` 物理隔离。
+3. **星型汇合与权限红线**：所有分身只向当前主会话回报代码与实测证据，**严禁分身直接写 `.ai-team/` 或执行 `git push`**；本机可拉只读预审分身自查，但绝不替代另一真人的正式 `review` / `verify` / `accept`。
+
+完整映射矩阵、子代理标准派发模板、按岗位精简安装清单与内网离线分发方案见 [分身调度与专项 Skill](./references/agents-and-skills.md)；通用工程底线与提测/安全核对表见 [工程底线与验收清单](./references/checklists.md)。
 
 
 ## 按岗位直接提问
@@ -298,7 +307,7 @@ flowchart TB
 | `schema`、`id`、`name` | 当前格式为整数 `1`，另填稳定项目编号和项目名称 |
 | `mode`、`repositories` | 用 `mono` 或 `multi` 说明仓库形态，为每个模块或仓库设置逻辑 ID |
 | `members` | 成员 ID 与显示名，例如 `li` 对应李四 |
-| `roles` | 每个岗位的名称及唯一 `owner`，多个岗位可引用同一成员 |
+| `roles` | 每个岗位的名称、唯一 `owner` 与可选 `skills` 列表（推荐加载的专项 Skill），多个岗位可引用同一成员 |
 | `flows` | 每类任务需要的有序步骤，以及负责每一步的岗位 |
 
 在 Skill 根目录执行，`workspace` 替换为**已存在的协作仓库根目录**，`confirmed.yaml` 替换为确认后的配置路径。有空格的路径用引号包裹。

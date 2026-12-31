@@ -20,7 +20,7 @@ python scripts/team.py --root workspace impact REQ-017@v2
 | schema、id、name | 整数 1、稳定项目 ID、显示名 |
 | mode、repositories | mono 使用相对目录，multi 使用仓库定位符。键为逻辑 ID |
 | members | 稳定真人 ID 映射显示名，一位真人只使用一个 ID |
-| roles | 岗位 ID 映射 name 与 owner，owner 必须是登记的单个成员 ID |
+| roles | 岗位 ID 映射 name、owner 与可选 `skills` 列表；owner 必须是登记的单个成员 ID，`skills` 为建议加载的专项 Skill 名称（`board`/`show` 会自动透出） |
 | flows | 自定义流程名映射**有序**步骤与岗位 ID，选择本项目需要的步骤 |
 
 ID 只用英文字母、数字、下划线和短横线，首字符用字母或数字。纯数字编号及 YAML 特殊值如 `on`、`no` 请加引号。流程按 `review → verify → accept → authorize → deploy` 排序，可按工作类型选子集。同一流程的每个独立步骤需要不同成员，执行者也不能担任审核、测试、确认或授权步骤；但发布流程经独立审批人 `authorize` 后，允许运维既准备并提交发布清单，又执行最终 `deploy` 记录（5 人即可走通完整发布，6 人分担同样支持）。含发布授权必须先有审核、测试和业务确认。部署结果记录必须有授权。没有独立复核需要的日常操作可放在上级任务的工作笔记中。

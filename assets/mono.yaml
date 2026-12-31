@@ -9,10 +9,10 @@ members:
   wu: 吴工
   he: 何工
 roles:
-  product: {name: 产品负责人, owner: he}
-  dev: {name: 全栈开发, owner: lin}
-  review: {name: 技术审核, owner: wu}
-  qa: {name: 测试, owner: wu}
+  product: {name: 产品负责人, owner: he, skills: [agile-product-owner]}
+  dev: {name: 全栈开发, owner: lin, skills: [api-designer, verification-before-completion]}
+  review: {name: 技术审核, owner: wu, skills: [code-review-and-quality]}
+  qa: {name: 测试, owner: wu, skills: [playwright-expert, verification-before-completion]}
 flows:
   design:
     review: review

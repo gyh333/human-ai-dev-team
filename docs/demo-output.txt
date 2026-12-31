@@ -1,38 +1,46 @@
 虚构演练 · 仅在临时目录操作，不连接仓库，不代表真实签署或业务测试。
-已初始化 智能仓储系统（虚构演练） (multi)：C:\Users\Admin\AppData\Local\Temp\human-ai-dev-team-104lx1_n\.ai-team
+已初始化 智能仓储系统（虚构演练） (multi)：<临时目录>/.ai-team
 
 1. 先确认出库契约，下游服务依赖 API-17
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 待开始 → 系统架构师 / 李四 (li) | 未提交
+  建议 Skill：api-designer, mysql
 共 1 项
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 DEV-17 实现批次扣减 | S1 REQ-017@v2 | 待开始 → 后端开发 / 李四 (li) | 未提交 | 等待 API-17
+  建议 Skill：java-springboot, mysql
 共 1 项
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 待交付 → 系统架构师 / 李四 (li) | 未提交
+  建议 Skill：api-designer, mysql
 共 1 项
 
 2. 技术审核后，产品退回未说明旧客户端处理方式的契约
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 技术审核 → 技术复核 / 孙工 (sun) | api-v2-r1
+  建议 Skill：code-review-and-quality, differential-review
   交付依据：模拟契约-r1
 共 1 项
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 业务确认 → 产品经理 / 张三 (zhang) | api-v2-r1
+  建议 Skill：agile-product-owner
   交付依据：模拟契约-r1
 共 1 项
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 已退回 → 系统架构师 / 李四 (li) | api-v2-r1
+  建议 Skill：api-designer, mysql
   退回依据：缺少旧客户端兼容策略
 共 1 项
 
 3. 修订后重新审核和接收，新版本解除下游阻塞
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 技术审核 → 技术复核 / 孙工 (sun) | api-v2-r2
+  建议 Skill：code-review-and-quality, differential-review
   交付依据：模拟契约-r2
 共 1 项
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 业务确认 → 产品经理 / 张三 (zhang) | api-v2-r2
+  建议 Skill：agile-product-owner
   交付依据：模拟契约-r2
 共 1 项
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
@@ -41,9 +49,10 @@ API-17 分批出库契约 | S1 REQ-017@v2 | 已完成 → 已归档 | api-v2-r2
 
 4. 李四以兼任的后端岗位接手，从待办读取上游版本
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
-li：系统架构师、后端开发
+li：系统架构师（Skill: api-designer, mysql）、后端开发（Skill: java-springboot, mysql）
 [待我处理]
 DEV-17 实现批次扣减 | S1 REQ-017@v2 | 待开始 → 后端开发 / 李四 (li) | 未提交
+  建议 Skill：java-springboot, mysql
   上游 API-17 / api-v2-r2 / 模拟契约-r2 ｜ 最终记录 模拟验收-r2
 共 1 项
 直接关联：API-17
@@ -53,6 +62,7 @@ DEV-17 实现批次扣减 | S1 REQ-017@v2 | 待开始 → 后端开发 / 李四 
 WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
 API-17 分批出库契约 | S1 REQ-017@v2 | 已完成 → 已归档 | api-v2-r2
 DEV-17 实现批次扣减 | S1 REQ-017@v2 | 待开始 → 后端开发 / 李四 (li) | 未提交
+  建议 Skill：java-springboot, mysql
   上游 API-17 / api-v2-r2 / 模拟契约-r2 ｜ 最终记录 模拟验收-r2
 共 2 项
 本地记录校验通过：11 个岗位，2 个任务。未核验真实身份和外部证据。
