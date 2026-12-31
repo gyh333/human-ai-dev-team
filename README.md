@@ -45,6 +45,7 @@ API-17 分批出库契约 | S1 REQ-017@v2 | 已退回 → 系统架构师 / 李�
 
 ```text
 li：系统架构师、后端开发
+[待我处理]
 DEV-17 实现批次扣减 | S1 REQ-017@v2 | 待开始 → 后端开发 / 李四 (li) | 未提交
   上游 API-17 / api-v2-r2 / 模拟契约-r2 ｜ 最终记录 模拟验收-r2
 ```
@@ -151,7 +152,7 @@ python scripts/demo.py
 | --- | --- | ---: |
 | `contract` 契约 | 经办 → 技术审核 → 业务确认 | 3 |
 | `delivery` 开发交付 | 经办 → 技术审核 → 独立验证 → 业务确认 | 4 |
-| `release` 发布 | 制品准备 → 技术审核 → 独立验证 → 业务确认 → 发布授权 → 部署结果 | 6 |
+| `release` 发布 | 制品准备 → 技术审核 → 独立验证 → 业务确认 → 发布授权 → 部署结果 | 5（运维准备并部署）或 6 |
 
 三人团队可看[单仓库样例](./assets/mono.yaml)。吴工在设计任务上做技术审核，在修复任务上做独立验证。项目缺少合格复核人时，保留待审状态，按组织规定协调外部复核。不要新建同一人的第二个 ID，也不要删掉已有任务要求的步骤。
 
@@ -319,6 +320,7 @@ python scripts/team.py --root workspace board
 ```sh
 python scripts/team.py --root workspace check
 python scripts/team.py --root workspace board --member li
+python scripts/team.py --root workspace show API-17
 python scripts/team.py --root workspace impact API-17
 ```
 
@@ -326,9 +328,10 @@ python scripts/team.py --root workspace impact API-17
 | --- | --- |
 | `init` | 校验已确认的项目配置，初始化共享资料目录 |
 | `check` | 修改后或合并后检查配置、任务依赖、历史和独立审核冲突 |
-| `board` | 查看全局进度，或用 `--member` 查个人相关的未完成项与接收人 |
+| `board` | 查看全局进度，或用 `--member` 分组查看「待我处理」与「我跟进中」 |
+| `show` | 查看单个任务的审核链路、上游依据与完整事件历史 |
 | `create` | 新建任务，指定需求版本、迭代、责任岗位、仓库、流程与前置项 |
-| `record` | 记录开始、交付、复核、退回、验证、业务确认、授权或实际部署结果 |
+| `record` | 记录开始、交付、复核、退回、验证、业务确认、授权、部署结果或留痕取消（`cancel`） |
 | `impact` | 按任务 ID、需求编号或 `编号@版本` 查已登记的影响范围 |
 
 完整的 `create` 和 `record` 示例见[逐步演练](./docs/wms-handoff.md)。需要了解数据格式、冲突处理和扩展方式，见[本地操作说明](./references/records.md)。

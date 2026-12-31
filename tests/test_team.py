@@ -243,6 +243,43 @@ class TeamTests(unittest.TestCase):
         self.change(self.config, lambda d: d["flows"].update(prod=dict(deploy="ops")))
         self.call("check", error="授权")
 
+    def test_ops_prepare_and_deploy_five_person_release(self):
+        self.init()
+        self.make("REL-1", role="ops", flow="release", repo="deploy")
+        self.act("start", "qian", key="REL-1")
+        self.act("submit", "qian", "rel-v1", key="REL-1")
+        self.act("review", "qian", "rel-v1", key="REL-1", error="sun")
+        for action, who in [
+            ("review", "sun"),
+            ("verify", "zhao"),
+            ("accept", "zhang"),
+            ("authorize", "chen"),
+        ]:
+            self.act(action, who, "rel-v1", key="REL-1")
+        self.assertIn("已完成", self.act("deploy", "qian", "rel-v1", key="REL-1"))
+        self.call("check")
+
+    def test_cancel_show_and_member_board_grouping(self):
+        self.init()
+        self.make("API-1", role="architect", flow="contract", repo="team")
+        self.make("DEV-1", role="backend", flow="delivery", repo="backend", after="API-1")
+        board_li = self.call("board", "--member", "li")
+        self.assertIn("[待我处理]", board_li)
+        self.assertIn("[我跟进中 / 等待上游或他人]", board_li)
+        self.act("start", "li", key="API-1")
+        self.act("submit", "li", "api-v1", key="API-1")
+        shown = self.call("show", "API-1")
+        self.assertIn("历史记录", shown)
+        self.assertIn("api-v1", shown)
+        self.call("record", "API-1", "cancel", "--by", "wang", "--evidence", "无权取消", error="取消任务应由")
+        self.call("record", "API-1", "cancel", "--by", "li", "--evidence", "需求合并至新版本")
+        self.assertIn("已取消", self.call("show", "API-1"))
+        self.act("start", "li", key="DEV-1", error="前置任务")
+        self.assertIn("API-1（已取消）", self.call("board"))
+        self.assertIn("依赖已取消任务 API-1", self.call("check"))
+        self.call("record", "DEV-1", "cancel", "--by", "li", "--evidence", "上游已取消")
+        self.assertIn("0 项", self.call("board", "--member", "li"))
+
     @unittest.skipUnless(shutil.which("git"), "Git required for the offline clone exercise")
     def test_git_clones_exchange_without_local_task_dir(self):
         def git(root, *args):

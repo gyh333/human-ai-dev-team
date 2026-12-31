@@ -9,6 +9,7 @@ python scripts/team.py --root workspace init --config confirmed.yaml
 python scripts/team.py --root workspace check
 python scripts/team.py --root workspace board
 python scripts/team.py --root workspace board --member li
+python scripts/team.py --root workspace show API-17
 python scripts/team.py --root workspace impact REQ-017@v2
 ```
 
@@ -22,7 +23,7 @@ python scripts/team.py --root workspace impact REQ-017@v2
 | roles | 岗位 ID 映射 name 与 owner，owner 必须是登记的单个成员 ID |
 | flows | 自定义流程名映射**有序**步骤与岗位 ID，选择本项目需要的步骤 |
 
-ID 只用英文字母、数字、下划线和短横线，首字符用字母或数字。纯数字编号及 YAML 特殊值如 `on`、`no` 请加引号。流程按 `review → verify → accept → authorize → deploy` 排序，可按工作类型选子集。同一流程的每个独立步骤需要不同成员，执行者也不能担任其中任一步。含发布授权必须先有审核、测试和业务确认。部署结果记录必须有授权。没有独立复核需要的日常操作可放在上级任务的工作笔记中。
+ID 只用英文字母、数字、下划线和短横线，首字符用字母或数字。纯数字编号及 YAML 特殊值如 `on`、`no` 请加引号。流程按 `review → verify → accept → authorize → deploy` 排序，可按工作类型选子集。同一流程的每个独立步骤需要不同成员，执行者也不能担任审核、测试、确认或授权步骤；但发布流程经独立审批人 `authorize` 后，允许运维既准备并提交发布清单，又执行最终 `deploy` 记录（5 人即可走通完整发布，6 人分担同样支持）。含发布授权必须先有审核、测试和业务确认。部署结果记录必须有授权。没有独立复核需要的日常操作可放在上级任务的工作笔记中。
 
 ## 创建、查询和交接
 
@@ -33,8 +34,8 @@ python scripts/team.py --root workspace create DEV-17 --title 出库联调 --ite
 
 - 逐任务生成 `tasks/<ID>.yaml`。`--depends` 和 `--repo` 可重复。只填真实的硬依赖，上游完成后才可 start。允许提前开展的测试设计应拆成独立任务。只追踪信息的关联放工作文档。
 - 需求使用 `编号@版本`，`impact` 接受任务 ID、需求编号或带版本的需求，沿下游依赖传递，**不读取代码推断隐藏影响**。后续仍须核对实际契约、代码和测试。
-- `board` 展示全部。`board --member` 只看该成员经办或当前需处理的未完成任务。关注“等待”“已退回”和独立性冲突。对已完成的上游，待办显示交付版本、证据位置和最终记录。完整历史见对应 YAML。
-- 任务不是每次改代码的中间草稿。创建时固化流程 `gates`，任务执行角色是 `role`。`history` 为事件序列，当前状态由历史推导。不要直接改写历史、已确认版本或旧审核链。
+- `board` 展示全部；存在独立性冲突时会在末尾汇总告警。`board --member` 只看该成员相关的未完成项，自动拆分为 `[待我处理]` 与 `[我跟进中 / 等待上游或他人]` 两栏。对已完成的上游，待办显示交付版本、证据位置和最终记录。查看单个任务的完整轮次与历史事件请用 `show <ID>`。
+- 任务不是每次改代码的中间草稿。创建时固化流程 `gates`，任务执行角色是 `role`。`history` 为事件序列，当前状态由历史推导。不要直接改写历史、已确认版本或旧审核链。需求取消或拆分重来时，使用 `record <ID> cancel --by <成员> --evidence <原因>` 留痕归档，不要手动删除任务文件；若下游依赖已取消任务，`board` 和 `check` 会给出提示。
 
 ```sh
 python scripts/team.py --root workspace record API-17 start --by li
@@ -51,4 +52,9 @@ python scripts/team.py --root workspace record API-17 accept --by zhang --ref ap
 
 每人同步同一项目的最新资料，先查 `git status -sb` 和 `git rev-parse HEAD`。更新前确认分支、授权、未提交改动和合并风险。脚本写入时有本机短期互斥目录，不能跨电脑加锁。冲突时以真实事件为依据协调后再校验，不自动覆盖他人工作。意外中断遗留 `.write-lock` 时先确认没有写入进程，再处理空锁目录。任务 YAML 由工具维护，说明和证据写在关联文件中，不依赖 YAML 注释保留信息。
 
-既有平台管理任务时继续由它负责状态和身份，仅向协作资料写引用。今后可替换任务读取、提交、申请复核等接口，沿用稳定 ID、版本和证据。当前没有后台通知、自动执行、平台适配器或独立数据库。
+既有平台管理任务时继续由它负责状态和身份，仅向协作资料写引用（不运行 `team.py` 建第二套状态账）。典型轻量用法：
+1. 在项目指令注明「任务状态以 Jira / 禅道 / GitLab Issue 为准，本仓库只保留编号、契约与交接模板」；
+2. 产品、开发、测试、运维仍用本 Skill 按 `assets/` 模板起草变更单、提测单、复测结论和发布清单，把产出粘贴回对应工单或 PR；
+3. 成员提问时直接给出工单号和当前分支/构建号，AI 只核对真实版本与缺项，不初始化 `.ai-team/`。
+
+今后可替换任务读取、提交、申请复核等接口，沿用稳定 ID、版本和证据。当前没有后台通知、自动执行、平台适配器或独立数据库。

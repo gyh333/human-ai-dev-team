@@ -7,6 +7,7 @@ repositories:
   backend: wms/wms-backend.git
   web: wms/wms-web.git
   mobile: wms/wms-mobile.git
+  deploy: wms/wms-deploy.git
 members:
   zhang: 张三
   li: 李四

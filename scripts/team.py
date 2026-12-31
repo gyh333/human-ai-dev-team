@@ -89,50 +89,119 @@ def read_project(root):
     return cfg, tasks, validate_all(cfg, tasks)
 
 
+def print_task_entry(cfg, tasks, states, key):
+    task, state = tasks[key], states[key]
+    step, role, actor = state["step"], state["role"], state["actor"]
+    last = task["history"][-1] if task["history"] else {}
+    label = "已退回" if last.get("result") == "return" else LABELS[step]
+    target = "已归档"
+    if role:
+        name = cfg["roles"][role]["name"]
+        target = (
+            f"{name} / {cfg['members'][actor]} ({actor})"
+            if actor
+            else f"{name} / 独立性冲突，需重新分派"
+        )
+    wait_items = [
+        f"{dep}（已取消）" if dep in state.get("cancelled_deps", []) else dep
+        for dep in state["waiting"]
+    ]
+    wait = " | 等待 " + ", ".join(wait_items) if wait_items else ""
+    print(
+        f"{key} {task['title']} | {task['iteration']} {task['requirement']} | "
+        f"{label} → {target} | {state['ref'] or '未提交'}{wait}"
+    )
+    if step in STAGES:
+        artifact = next(e for e in reversed(task["history"]) if e["action"] == "submit")
+        print(f"  交付依据：{artifact['evidence']}")
+    if last.get("result") == "return":
+        print(f"  退回依据：{last['evidence']}")
+    if step == "cancelled":
+        print(f"  取消依据：{last['evidence']}")
+    for dep in task["depends"]:
+        if dep not in state["waiting"]:
+            history = tasks[dep]["history"]
+            artifact = next(e for e in reversed(history) if e["action"] == "submit")
+            print(
+                f"  上游 {dep} / {artifact['ref']} / {artifact['evidence']} ｜ 最终记录 {history[-1]['evidence']}"
+            )
+
+
 def report(cfg, tasks, states, keys, member=None):
     print(f"{cfg['id']} / {cfg['name']} / {cfg['mode']} / 本地快照，未联网同步")
+    all_conflicts = [msg for t in tasks.values() for msg in conflicts(cfg, t)]
     if member:
         require(member in cfg["members"], f"未知成员 {member}")
         roles = [v["name"] for v in cfg["roles"].values() if v["owner"] == member]
         print(f"{member}：{'、'.join(roles) or '没有当前岗位'}")
-    count = 0
-    for key in keys:
-        task, state = tasks[key], states[key]
-        step, role, actor = state["step"], state["role"], state["actor"]
-        assigned = cfg["roles"].get(role, {}).get("owner")
-        if member and member not in (assigned, cfg["roles"].get(task["role"], {}).get("owner")):
-            continue
-        if member and step == "done":
-            continue
-        last = task["history"][-1] if task["history"] else {}
-        label = "已退回" if last.get("result") == "return" else LABELS[step]
-        target = "已归档"
-        if role:
-            name = cfg["roles"][role]["name"]
-            target = (
-                f"{name} / {cfg['members'][actor]} ({actor})"
-                if actor
-                else f"{name} / 独立性冲突，需重新分派"
-            )
-        wait = " | 等待 " + ", ".join(state["waiting"]) if state["waiting"] else ""
-        print(
-            f"{key} {task['title']} | {task['iteration']} {task['requirement']} | "
-            f"{label} → {target} | {state['ref'] or '未提交'}{wait}"
-        )
-        if step in STAGES:
-            artifact = next(e for e in reversed(task["history"]) if e["action"] == "submit")
-            print(f"  交付依据：{artifact['evidence']}")
-        if last.get("result") == "return":
-            print(f"  退回依据：{last['evidence']}")
-        for dep in task["depends"]:
-            if dep not in state["waiting"]:
-                history = tasks[dep]["history"]
-                artifact = next(e for e in reversed(history) if e["action"] == "submit")
-                print(
-                    f"  上游 {dep} / {artifact['ref']} / {artifact['evidence']} ｜ 最终记录 {history[-1]['evidence']}"
-                )
-        count += 1
+        actionable, following = [], []
+        for key in keys:
+            task, state = tasks[key], states[key]
+            step, role, actor = state["step"], state["role"], state["actor"]
+            if step in ("done", "cancelled"):
+                continue
+            owner = cfg["roles"].get(task["role"], {}).get("owner")
+            assigned = cfg["roles"].get(role, {}).get("owner")
+            if member not in (assigned, owner):
+                continue
+            if actor == member and not state["waiting"]:
+                actionable.append(key)
+            else:
+                following.append(key)
+        if actionable:
+            print("[待我处理]")
+            for key in actionable:
+                print_task_entry(cfg, tasks, states, key)
+        if following:
+            print("[我跟进中 / 等待上游或他人]")
+            for key in following:
+                print_task_entry(cfg, tasks, states, key)
+        count = len(actionable) + len(following)
+    else:
+        count = 0
+        for key in keys:
+            print_task_entry(cfg, tasks, states, key)
+            count += 1
     print(f"共 {count} 项")
+    if all_conflicts:
+        print(f"注意：项目存在 {len(all_conflicts)} 项独立性冲突，请运行 check 查看详情")
+
+
+def show_task(cfg, tasks, states, key):
+    require(key in tasks, f"未找到任务 {key}")
+    task, state = tasks[key], states[key]
+    print(f"{cfg['id']} / {cfg['name']} / {cfg['mode']} / 本地快照，未联网同步")
+    print_task_entry(cfg, tasks, states, key)
+    role_info = cfg["roles"].get(task["role"])
+    role_desc = (
+        f"{role_info['name']} ({task['role']}) / {cfg['members'][role_info['owner']]} ({role_info['owner']})"
+        if role_info
+        else f"{task['role']}（已停用）"
+    )
+    print(f"责任岗位：{role_desc}")
+    print("涉及仓库：" + ", ".join(task["repos"]))
+    gate_text = " → ".join(f"{LABELS[g]}({r})" for g, r in task["gates"].items())
+    print(f"审核链路：{gate_text}")
+    if task["depends"]:
+        print("前置依赖：" + ", ".join(task["depends"]))
+    print("历史记录：")
+    if not task["history"]:
+        print("  （暂无事件）")
+    for idx, event in enumerate(task["history"], 1):
+        who = event["by"]
+        who_name = cfg["members"].get(who, who)
+        action = event["action"]
+        action_label = "取消" if action == "cancel" else LABELS.get(action, action)
+        parts = [f"  {idx}. {event['at']} | {who_name} ({who}) | {action_label}"]
+        if event.get("ref"):
+            parts.append(f"版本 {event['ref']}")
+        if event.get("result"):
+            parts.append(f"结论 {event['result']}")
+        if event.get("evidence"):
+            parts.append(f"依据 {event['evidence']}")
+        print(" | ".join(parts))
+    for msg in conflicts(cfg, task):
+        print(f"冲突告警：{msg}")
 
 
 def impact(tasks, selector):
@@ -174,9 +243,25 @@ def create(cfg, tasks, a):
     return task
 
 
-def record(tasks, states, a):
+def record(cfg, tasks, states, a):
     require(a.id in tasks, "请指定现有任务")
     task, state = tasks[a.id], states[a.id]
+    if a.action == "cancel":
+        require(state["step"] not in ("done", "cancelled"), "已完成或已取消的任务不能再取消")
+        require(not (a.ref or a.result), "cancel 仅需 --by 和 --evidence（取消原因）")
+        require(a.evidence, "请提供 --evidence 说明取消原因")
+        allowed = {cfg["roles"][task["role"]]["owner"]}
+        if state["actor"]:
+            allowed.add(state["actor"])
+        require(a.by in allowed, f"取消任务应由经办人或当前步骤负责人执行（允许：{', '.join(sorted(allowed))}）")
+        item = dict(
+            at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            by=a.by,
+            action="cancel",
+            evidence=a.evidence,
+        )
+        task["history"].append(item)
+        return task
     require(not state["waiting"], f"前置任务未完成：{state['waiting']}")
     require(a.action == state["step"], f"当前步骤是 {state['step']}，不能执行 {a.action}")
     require(state["actor"] is not None, "独立性冲突，请先移交审核岗位")
@@ -203,13 +288,20 @@ def run(root, a):
         print(
             f"本地记录校验通过：{len(cfg['roles'])} 个岗位，{len(tasks)} 个任务。未核验真实身份和外部证据。"
         )
+        for key, st in sorted(states.items()):
+            if st["step"] not in ("done", "cancelled") and st.get("cancelled_deps"):
+                print(
+                    f"提示：{key} 依赖已取消任务 {', '.join(st['cancelled_deps'])}，请评估是否同步取消或改建任务。"
+                )
     elif a.command == "board":
         report(cfg, tasks, states, sorted(tasks), a.member)
+    elif a.command == "show":
+        show_task(cfg, tasks, states, a.id)
     elif a.command == "impact":
         report(cfg, tasks, states, impact(tasks, a.selector))
     else:
         new = a.command == "create"
-        task = create(cfg, tasks, a) if new else record(tasks, states, a)
+        task = create(cfg, tasks, a) if new else record(cfg, tasks, states, a)
         states = validate_all(cfg, tasks)
         problems = conflicts(cfg, task)
         require(not problems, "；".join(problems))
@@ -228,6 +320,7 @@ def cli(argv=None):
     )
     sub.add_parser("check", help="检查配置、依赖与事件历史")
     sub.add_parser("board", help="查看本地进度").add_argument("--member")
+    sub.add_parser("show", help="查看单个任务的完整历史与依赖").add_argument("id")
     sub.add_parser("impact", help="按任务编号或需求查询下游").add_argument("selector")
     new = sub.add_parser("create", help="创建一项可交接的任务")
     new.add_argument("id")
@@ -237,7 +330,7 @@ def cli(argv=None):
     new.add_argument("--depends", action="append", default=[])
     event = sub.add_parser("record", help="记录真实操作或决定，不发起外部操作")
     event.add_argument("id")
-    event.add_argument("action", choices=["start", "submit", *STAGES])
+    event.add_argument("action", choices=["start", "submit", "cancel", *STAGES])
     event.add_argument("--by", required=True)
     event.add_argument("--ref")
     event.add_argument("--evidence")

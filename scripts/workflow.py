@@ -11,7 +11,13 @@ STAGES = {
     "authorize": "发布授权",
     "deploy": "部署结果",
 }
-LABELS = {"start": "待开始", "submit": "待交付", **STAGES, "done": "已完成"}
+LABELS = {
+    "start": "待开始",
+    "submit": "待交付",
+    **STAGES,
+    "done": "已完成",
+    "cancelled": "已取消",
+}
 
 
 def require(ok, message):
@@ -102,6 +108,12 @@ def current(task):
         who = identifier(event.get("by"))
         stamp = datetime.fromisoformat(text(event.get("at"), "at"))
         require(stamp.tzinfo is not None, "事件时间应含时区")
+        require(step not in ("done", "cancelled"), "已完成或已取消的任务不可追加事件")
+        if action == "cancel":
+            fields(event, "at", "by", "action", "evidence")
+            text(event["evidence"], "取消说明")
+            step = "cancelled"
+            continue
         if action == "start":
             fields(event, "at", "by", "action")
             require(step == "start", "不能重复开始任务")
@@ -122,21 +134,23 @@ def current(task):
         else:
             require(step in STAGES, "当前任务不可追加此事件")
             require(ver == ref, f"版本不符，当前版本为 {ref}")
-            require(who not in authors | signers, f"{who} 不能自审或重复承担独立步骤")
+            blocked = signers if action == "deploy" else authors | signers
+            require(who not in blocked, f"{who} 不能自审或重复承担独立步骤")
             require(event["result"] in ("pass", "return"), "结果必须是 pass 或 return")
             signers.add(who)
             step = "submit" if event["result"] == "return" else stages[stages.index(step) + 1]
-    return step, ref, authors | signers
+    return step, ref, authors, signers
 
 
 def pending(cfg, task):
-    step, ref, used = current(task)
-    if step == "done":
+    step, ref, authors, signers = current(task)
+    if step in ("done", "cancelled"):
         return step, ref, None, None
     role = task["gates"].get(step, task["role"])
     require(role in cfg["roles"], f"待办角色 {role} 未配置")
     actor = cfg["roles"][role]["owner"]
-    if step in STAGES and actor in used:
+    blocked = signers if step == "deploy" else authors | signers
+    if step in STAGES and actor in blocked:
         return step, ref, role, None
     return step, ref, role, actor
 
@@ -159,7 +173,7 @@ def validate_task(cfg, task):
     step, _, _, _ = pending(cfg, task)
     for event in task["history"]:
         require(event["by"] in cfg["members"], f"成员 {event['by']} 不在名册中，请核查历史身份")
-    if step != "done":
+    if step not in ("done", "cancelled"):
         for role in [task["role"], *task["gates"].values()]:
             require(role in cfg["roles"], f"未完成任务依赖角色 {role}，请先移交")
         for repo in task["repos"]:
@@ -184,8 +198,16 @@ def validate_all(cfg, tasks):
             task = tasks[key]
             step, ref, role, actor = pending(cfg, task)
             waiting = [k for k in task["depends"] if states[k]["step"] != "done"]
-            require(not waiting or step == "start", f"{key} 的依赖未完成，不能开工")
-            states[key] = dict(step=step, ref=ref, role=role, actor=actor, waiting=waiting)
+            cancelled_deps = [k for k in task["depends"] if states[k]["step"] == "cancelled"]
+            require(not waiting or step in ("start", "cancelled"), f"{key} 的依赖未完成，不能开工")
+            states[key] = dict(
+                step=step,
+                ref=ref,
+                role=role,
+                actor=actor,
+                waiting=waiting,
+                cancelled_deps=cancelled_deps,
+            )
         return states
     except CycleError as exc:
         raise ValueError(f"循环依赖：{' -> '.join(exc.args[1])}") from exc
@@ -193,19 +215,22 @@ def validate_all(cfg, tasks):
 
 def conflicts(cfg, task):
     """Spot loss of independence before a handoff, including after a role transfer."""
-    step, _, used = current(task)
-    if step == "done":
+    step, _, authors, signers = current(task)
+    if step in ("done", "cancelled"):
         return []
     gates = list(task["gates"])
     if step in gates:
         gates = gates[gates.index(step) :]
     else:
-        used = {cfg["roles"][task["role"]]["owner"]}
-        used.update(e["by"] for e in task["history"] if e["action"] in ("start", "submit"))
+        authors = {cfg["roles"][task["role"]]["owner"]}
+        authors.update(e["by"] for e in task["history"] if e["action"] in ("start", "submit"))
+        signers = set()
     problems = []
+    seen_signers = set(signers)
     for gate in gates:
         actor = cfg["roles"][task["gates"][gate]]["owner"]
-        if actor in used:
+        blocked = seen_signers if gate == "deploy" else authors | seen_signers
+        if actor in blocked:
             problems.append(f"{task['id']} / {gate} 独立性冲突：{actor}，需其他合格真人接手")
-        used.add(actor)
+        seen_signers.add(actor)
     return problems
