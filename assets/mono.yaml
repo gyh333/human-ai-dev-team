@@ -1,0 +1,22 @@
+schema: 1
+id: APP
+name: 单仓库项目（虚构演练）
+mode: mono
+repositories:
+  app: .
+members:
+  lin: 林工
+  wu: 吴工
+  he: 何工
+roles:
+  product: {name: 产品负责人, owner: he}
+  dev: {name: 全栈开发, owner: lin}
+  review: {name: 技术审核, owner: wu}
+  qa: {name: 测试, owner: wu}
+flows:
+  design:
+    review: review
+    accept: product
+  fix:
+    verify: qa
+    accept: product

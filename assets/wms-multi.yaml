@@ -1,0 +1,43 @@
+schema: 1
+id: WMS
+name: 智能仓储系统（虚构演练）
+mode: multi
+repositories:
+  team: wms/wms-team.git
+  backend: wms/wms-backend.git
+  web: wms/wms-web.git
+  mobile: wms/wms-mobile.git
+members:
+  zhang: 张三
+  li: 李四
+  wang: 王五
+  zhao: 赵六
+  qian: 钱七
+  sun: 孙工
+  chen: 陈经理
+roles:
+  pm: {name: 项目经理, owner: zhang}
+  product: {name: 产品经理, owner: zhang}
+  architect: {name: 系统架构师, owner: li}
+  backend: {name: 后端开发, owner: li}
+  design: {name: UI 设计师, owner: wang}
+  web: {name: 前端开发, owner: wang}
+  mobile: {name: 移动端开发, owner: wang}
+  qa: {name: 独立测试, owner: zhao}
+  ops: {name: 运维, owner: qian}
+  reviewer: {name: 技术复核, owner: sun}
+  approver: {name: 发布审批, owner: chen}
+flows:
+  contract:
+    review: reviewer
+    accept: product
+  delivery:
+    review: reviewer
+    verify: qa
+    accept: product
+  release:
+    review: reviewer
+    verify: qa
+    accept: product
+    authorize: approver
+    deploy: ops

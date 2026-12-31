@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 研发数字人团队多人协作"
+  short_description: "基于 Git 管理一人多岗、任务依赖、独立审核和跨仓库交付"
+  default_prompt: "使用 $human-ai-dev-team 识别项目与我的岗位，列出待办、阻塞和接收人。"
