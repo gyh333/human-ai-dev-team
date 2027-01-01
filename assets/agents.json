@@ -1,0 +1,52 @@
+{
+  "member": "li",
+  "task": "DEV-17",
+  "requirement": "REQ-017@v2",
+  "contract": "API-17@api-v2-r2",
+  "next": "服务实现和迁移设计可并行，汇合后核对接口、事务和重试结果。",
+  "agents": {
+    "service": {
+      "role": "后端实现",
+      "status": "planned",
+      "after": [],
+      "write": [
+        "src/outbound"
+      ],
+      "skills": [
+        "java-springboot"
+      ],
+      "used": [],
+      "missing": [],
+      "result": "待实现幂等扣减"
+    },
+    "data": {
+      "role": "数据建模",
+      "status": "planned",
+      "after": [],
+      "write": [
+        "db/migrations"
+      ],
+      "skills": [
+        "mysql"
+      ],
+      "used": [],
+      "missing": [],
+      "result": "待核对唯一约束与回滚限制"
+    },
+    "audit": {
+      "role": "本机预审",
+      "status": "planned",
+      "after": [
+        "service",
+        "data"
+      ],
+      "write": [],
+      "skills": [
+        "code-review-and-quality"
+      ],
+      "used": [],
+      "missing": [],
+      "result": "只读检查，不签署"
+    }
+  }
+}

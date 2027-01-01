@@ -1,0 +1,71 @@
+虚构演练，仅在临时目录，所有签署、制品和测试均为模拟。
+1. 李四的分身计划，未实际启动代理
+li / DEV-17 / REQ-017@v2 / API-17@api-v2-r2
+service 后端实现 ｜ 可派发 ｜ 写入 src/outbound
+  推荐 java-springboot / 自报已用 无 / 缺失 未报告 ｜ 待实现幂等扣减
+data 数据建模 ｜ 可派发 ｜ 写入 db/migrations
+  推荐 mysql / 自报已用 无 / 缺失 未报告 ｜ 待核对唯一约束与回滚限制
+audit 本机预审 ｜ 等待 service,data ｜ 只读
+  推荐 code-review-and-quality / 自报已用 无 / 缺失 未报告 ｜ 只读检查，不签署
+下一步：服务实现和迁移设计可并行，汇合后核对接口、事务和重试结果。
+仅为本机分工或历史快照，未启动分身，不能代替实际验证和真人签署。
+2. 项目经理查看阻塞，执行岗位变更
+智能仓储系统（虚构演练） / S1 / 本地快照 / 事件范围 全历史
+任务 2 项 ｜ 完成 0 ｜ 取消 0 ｜ 未结 2
+期间事件（按 UTC 排序）
+<演练时间 UTC> DEV-17 li 已开始
+当前负载（按下一步计数，不等于工时）
+li 待办 1 / 待审验 0 / 等待 0
+qian 待办 0 / 待审验 0 / 等待 1
+当前岗位：backend 1，ops 1
+待核对风险（只比较已登记范围、截止日与依赖）
+DEV-17（待交付）阻塞 1 项：REL-17
+下一步
+DEV-17 S1 ｜ backend / li ｜ 待交付
+REL-17 S1 ｜ ops / qian ｜ 等待 DEV-17
+本地记录校验通过：11 个岗位，2 个任务。未核验真实身份和外部证据。
+提示：DEV-17 待接手确认
+WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
+DEV-17 分批扣减 | S1 REQ-017@v2 | 已完成 → 已归档 | backend-105
+责任岗位：后端开发 (backend) / 王五 (wang)
+岗位 Skill：java-springboot, mysql
+创建计划：联合提测 False / 截止 未定 / 范围 ['backend:src/outbound', 'backend:db/migrations']
+涉及仓库：backend
+审核链路：技术审核(reviewer) → 独立验证(qa) → 业务确认(product)
+接手记录：<演练时间 UTC> li → wang ｜ 模拟交接：代码基线、待补迁移测试与分身状态已核对
+历史记录：
+  1. <演练时间 UTC> | 李四 (li) | 已开始
+  2. <演练时间 UTC> | 王五 (wang) | 已提交 | 版本 backend-105 | 结论 submitted | 依据 模拟材料-backend-105-submit
+  3. <演练时间 UTC> | 孙工 (sun) | 技术审核 | 版本 backend-105 | 结论 pass | 依据 模拟材料-backend-105-review
+  4. <演练时间 UTC> | 赵六 (zhao) | 独立验证 | 版本 backend-105 | 结论 pass | 依据 模拟材料-backend-105-verify
+  5. <演练时间 UTC> | 张三 (zhang) | 业务确认 | 版本 backend-105 | 结论 pass | 依据 模拟材料-backend-105-accept
+3. 首次联合提测通过后，客户端 109 换成 110
+未完成：制品变化 mobile，原测试与授权不覆盖新组合，需重新提测
+4. 撤回旧清单，按新版本重新审核、测试、确认和授权
+REL-17 / manifest-2 清单一致，已记录审核、验证、验收与授权。仍需人工核对环境、授权窗口、恢复条件和原始证据。未执行部署。
+WMS / 智能仓储系统（虚构演练） / multi / 本地快照，未联网同步
+REL-17 联合发布 | S1 REQ-017@v2 | 已完成 → 已归档 | manifest-2
+  组合制品：backend=backend-105 / mobile=android-110
+  上游 DEV-17 / backend-105 / 模拟材料-backend-105-submit ｜ 最终记录 模拟材料-backend-105-accept
+责任岗位：运维 (ops) / 钱七 (qian)
+岗位 Skill：systematic-debugging, docker-compose-patterns
+创建计划：联合提测 True / 截止 未定 / 范围 未登记
+涉及仓库：backend, mobile
+审核链路：技术审核(reviewer) → 独立验证(qa) → 业务确认(product) → 发布授权(approver) → 部署结果(ops)
+前置依赖：DEV-17
+历史记录：
+  1. <演练时间 UTC> | 钱七 (qian) | 已开始
+  2. <演练时间 UTC> | 钱七 (qian) | 已提交 | 清单 backend=backend-105, mobile=android-109 | 版本 manifest-1 | 结论 submitted | 依据 模拟材料-manifest-1-submit
+  3. <演练时间 UTC> | 孙工 (sun) | 技术审核 | 清单 backend=backend-105, mobile=android-109 | 版本 manifest-1 | 结论 pass | 依据 模拟材料-manifest-1-review
+  4. <演练时间 UTC> | 赵六 (zhao) | 独立验证 | 清单 backend=backend-105, mobile=android-109 | 版本 manifest-1 | 结论 pass | 依据 模拟材料-manifest-1-verify
+  5. <演练时间 UTC> | 张三 (zhang) | 业务确认 | 清单 backend=backend-105, mobile=android-109 | 版本 manifest-1 | 结论 pass | 依据 模拟材料-manifest-1-accept
+  6. <演练时间 UTC> | 陈经理 (chen) | 发布授权 | 清单 backend=backend-105, mobile=android-109 | 版本 manifest-1 | 结论 pass | 依据 模拟材料-manifest-1-authorize
+  7. <演练时间 UTC> | 钱七 (qian) | 已撤回 | 版本 manifest-1 | 依据 模拟更换客户端
+  8. <演练时间 UTC> | 钱七 (qian) | 已提交 | 清单 backend=backend-105, mobile=android-110 | 版本 manifest-2 | 结论 submitted | 依据 模拟材料-manifest-2-submit
+  9. <演练时间 UTC> | 孙工 (sun) | 技术审核 | 清单 backend=backend-105, mobile=android-110 | 版本 manifest-2 | 结论 pass | 依据 模拟材料-manifest-2-review
+  10. <演练时间 UTC> | 赵六 (zhao) | 独立验证 | 清单 backend=backend-105, mobile=android-110 | 版本 manifest-2 | 结论 pass | 依据 模拟材料-manifest-2-verify
+  11. <演练时间 UTC> | 张三 (zhang) | 业务确认 | 清单 backend=backend-105, mobile=android-110 | 版本 manifest-2 | 结论 pass | 依据 模拟材料-manifest-2-accept
+  12. <演练时间 UTC> | 陈经理 (chen) | 发布授权 | 清单 backend=backend-105, mobile=android-110 | 版本 manifest-2 | 结论 pass | 依据 模拟材料-manifest-2-authorize
+  13. <演练时间 UTC> | 钱七 (qian) | 部署结果 | 清单 backend=backend-105, mobile=android-110 | 版本 manifest-2 | 结论 pass | 依据 模拟材料-manifest-2-deploy
+本地记录校验通过：11 个岗位，2 个任务。未核验真实身份和外部证据。
+演练目录已清理。未连接外部系统，未实际部署。

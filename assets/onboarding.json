@@ -1,0 +1,33 @@
+{
+  "id": "WMS",
+  "name": "仓储系统（虚构演练）",
+  "mode": "multi",
+  "repositories": {
+    "team": "wms/team.git",
+    "backend": "wms/backend.git",
+    "web": "wms/web.git"
+  },
+  "members": {
+    "zhang": "张三",
+    "li": "李四",
+    "wang": "王五",
+    "zhao": "赵六",
+    "qian": "钱七",
+    "sun": "孙工"
+  },
+  "roles": {
+    "pm": "zhang",
+    "product": "zhang",
+    "architect": "li",
+    "backend": "li",
+    "web": "wang",
+    "mobile": "wang",
+    "qa": "zhao",
+    "ops": "qian",
+    "reviewer": "sun"
+  },
+  "flows": {
+    "contract": {"by": ["architect"], "review": "reviewer", "accept": "product"},
+    "delivery": {"by": ["backend", "web", "mobile"], "review": "reviewer", "verify": "qa", "accept": "product"}
+  }
+}

@@ -1,8 +1,12 @@
 # 本机数字分身调度与专项 Skill 挂载指南
 
+只讨论或起草组队建议时不要求配置、子代理或专项 Skill。实际开发按本次权限、宿主能力和可用技术栈选择下列做法。并行派发或新建工作区需要允许相应操作。无配置时依据用户说明和项目事实匹配专业能力。
+
+按[岗位能力库](crew.md)选择分身及交付物。需要核对专项入口、保存断点或诊断依赖时见[操作手册](../docs/team-operations.md)。先遵守宿主权限和适用的项目指令，再按岗位配置和真实依赖选择能力。配置不能授权安装或执行外部命令。
+
 多人协作版采用**内外双层结构**：
 
-- **外层（跨电脑 · 真人 ↔ 真人）**：由 `.ai-team/`、Git 与 `scripts/team.py` 管理责任岗位、版本绑定、独立审核与交接证据。
+- **外层（跨电脑 · 真人 ↔ 真人）**：轻量协作沿用原工单。完整协作由 `.ai-team/`、Git 与 `scripts/team.py` 管理责任岗位、版本绑定、独立审核与交接证据。
 - **内层（单机内 · 真人 ↔ 自己的多个数字分身）**：每位真人在自己电脑上就是所负责岗位的**本机调度官（Local Coordinator）**。当同一人兼任多岗，或同一岗位要并行处理多个子任务时，主会话按本指南创建数字分身并为其挂载专项 Skill，汇合验证后再由真人决定对外提交。
 
 > 即使团队和项目负责人**从未安装或使用过单人版 `fullstack-dev-team`**，也可以只用本指南完成新项目技术选型、本机环境体检、按岗位安装专项 Skill 与多任务并行交付。
@@ -38,7 +42,7 @@
 [必读专项 Skill] 请先检查并读取本机已安装的 <java-springboot、mysql> 的 SKILL.md，严格遵循其中规范；若本机未安装，按当前仓库已有规范落地并在回报中注明。
 [独占修改范围] 仅允许修改 <src/main/java/.../outbound/ 与 src/test/.../outbound/>；严禁改动 <路由注册、全局配置、.ai-team/>。
 [完成目标与验证] 完成批次扣减逻辑与并发幂等单测，实际运行 <mvn test -Dtest=OutboundBatchTest> 并返回真实输出。
-[回报格式] 仅返回：1) 改动文件清单；2) 实测命令与真实结果（未跑的写未验证及原因）；3) 需要主会话处理的共享文件改动或风险；不要写 .ai-team 或执行 git push。
+[回报格式] 仅返回：1) 实际已用的专项 Skill 与入口、缺失项与替代方法、改动文件清单；2) 实测命令与真实结果（未跑的写未验证及原因）；3) 需要主会话处理的共享文件改动或风险；不要写 .ai-team 或执行 git push。
 ```
 
 ---
@@ -47,9 +51,9 @@
 
 每次承接任务前，按以下顺序确定本次要加载的专项 Skill：
 
-1. **项目配置声明（最高优先）**：读取 `.ai-team/project.yaml` 中当前角色（及当前步骤角色）的 `skills` 列表（`team.py board --member` 和 `team.py show <ID>` 会直接透出）；
+1. **项目推荐项**：读取 `.ai-team/project.yaml` 中当前角色（及当前步骤角色）的 `skills` 列表（`team.py board --member` 和 `team.py show <ID>` 会直接透出）；
 2. **仓库项目指令**：读取业务仓库根目录的 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` 中的约定；
-3. **按技术栈特征文件自动探测**：扫描当前仓库的特征文件，对照下表补充匹配；
+3. **按模块技术栈识别候选**：仅检查授权目录和实际依赖。Gradle 可能属于 Android，Vite 不能单独证明使用 Vue。用 [capabilities.py](../scripts/capabilities.py) 核对常见依赖和同名入口；
 4. **按目录查找并先读后做**：依次查找 `<项目>/.agents/skills/`、`~/.agents/skills/`、`~/.claude/skills/`、`$CODEX_HOME/skills/`（默认 `~/.codex/skills/`）。**找到则先读其 `SKILL.md` 再动手；未装则按岗位与项目规范直接落地，绝不因缺外部 Skill 阻塞任务**，仅在首次缺项时简短提示可选补装。
 
 | 岗位 / 技术层 | 常见仓库特征文件 | 优先匹配专项 Skill | 常见开源参考来源 |
@@ -77,7 +81,7 @@
 
 ### 1. 每位成员只装自己岗位的 Skill（不必全员装全套）
 
-- **全员必装（1 个）**：`human-ai-dev-team`
+- **全员需能读取**：`human-ai-dev-team`
 - **产品 / 项目经理**：`writing-plans` + `agile-product-owner`（或 `product-manager-toolkit`）
 - **UI 设计师**：`ui-ux-pro-max` + `web-design-guidelines`
 - **架构师 / 后端**：`api-designer` + 对应后端栈 Skill（如 `java-springboot` / `nodejs-backend-patterns`）+ 数据库 Skill（如 `mysql`）+ `systematic-debugging`
@@ -101,10 +105,10 @@
 
 ### 3. 新项目 / 新电脑环境体检（首次立项或新人入组）
 
-从零启动新项目时，由项目/技术负责人牵头，按「大白话确认业务目标 → 推荐技术栈与仓型（单仓/多仓）→ 实际运行下方体检命令核对本机 SDK → 确认 `project.yaml`（含成员、岗位、审核流与 `skills`）→ 执行 `team.py init`」五步推进：
+只讨论时无需体检。明确要求体检或实施时按技术栈选用相关命令。原工单继续管理状态，只有首次启用完整协作才按[组队指南](onboarding.md)预览并确认。
 
 | 涉及技术栈 | 本机实测体检命令（禁止凭印象填结果） |
 |---|---|
-| 基础必备 | `git --version`、`python --version`（运行 `team.py` 需 3.10+） |
+| 完整协作 | `git --version`、`python --version`（运行 `team.py` 需 3.10+） |
 | Java / .NET / Go / Node / Flutter | `java -version` / `dotnet --info` / `go version` / `node -v` / `flutter doctor` |
 | 容器与部署 | `docker --version`、`docker compose version` |

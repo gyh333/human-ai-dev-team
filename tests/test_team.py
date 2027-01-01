@@ -189,6 +189,8 @@ class TeamTests(unittest.TestCase):
         self.change(self.config, lambda p: p["roles"]["reviewer"].update(owner="sun"))
         self.act("review", "sun", result="return")
         self.act("submit", "li", "b2", error="wang")
+        self.act("submit", "wang", "b2",error="接手")
+        self.call("receive","T1","--by","wang","--evidence","演练移交清单")
         self.act("submit", "wang", "b2")
         self.assertEqual(
             [h["by"] for h in team.load(self.task())["history"]], ["li", "li", "sun", "wang"]
